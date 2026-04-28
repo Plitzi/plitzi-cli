@@ -3,6 +3,10 @@
 
 name: npm-publish
 
+# SECURITY: default-deny GITHUB_TOKEN scope.
+permissions:
+  contents: read
+
 on:
   release:
     types: [published]
@@ -35,8 +39,9 @@ jobs:
 
       - name: Yarn Install
         if: steps.cache-packages.outputs.cache-hit != 'true'
-        run: yarn install
+        run: yarn install --immutable
         env:
+          YARN_NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
 
   lint:
@@ -88,6 +93,9 @@ jobs:
     # needs: tests
     needs: lint
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v2
 
